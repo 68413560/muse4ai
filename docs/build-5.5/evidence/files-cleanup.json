@@ -1,0 +1,269 @@
+{
+ "checked_at": "2026-12-19T08:41Z",
+ "rule": "A run folder in Files is deleted only after each installer in it was hashed and looked up, by SHA-256, among the GitHub release assets and the hashes the website announces.",
+ "installers_hashed": 32,
+ "found_elsewhere": 17,
+ "only_in_the_run_folders": 15,
+ "only_in_the_run_folders_were": [
+  "2.1.0-beta.1 from CI runs 43, 44 and 45 and an earlier local copy: builds made before run 46, the one that was released",
+  "the Windows ZIP of 2.1.0-beta.1 (run 46) and of 2.1.0-beta.2 (run 52): the website hosts the EXE and the Linux archive of those versions; the tagged 2.1.0-beta.2 ZIP is on GitHub",
+  "final-installer-main.exe: a main-branch build used for one pre-release check"
+ ],
+ "deleted": [
+  ".lovable/beta3-run (827 MB)",
+  ".lovable/beta4-run (623 MB)",
+  ".lovable/build53-run (1.2 GB)",
+  "issue27-run (17 KB)",
+  "build-4.0-run except ep2 (2.9 GB)"
+ ],
+ "kept": [
+  "build-4.0-run/ep2 (56 MB): the clips and the mix of mascot episode 2, until its sound has been listened to",
+  ".lovable/muse2-run: the 30-second video check is still open",
+  ".lovable/uc-lab: use-case clips, not part of this build"
+ ],
+ "sources_kept_in_the_repository": [
+  "docs/build-5.5/evidence/lab/",
+  "docs/build-5.3/evidence/lab/",
+  "docs/build-4.0/evidence/lab/REL-JOURNAL.md"
+ ],
+ "also_deleted": [
+  "build-4.0-run/rel/.cred.json: the stored token of an OAuth test grant from the Build 4.0 release check; build-4.0's lab `consent.py` obtains a new grant when one is needed"
+ ],
+ "files": [
+  {
+   "file": "Muse4AI-2.1.0-beta.1-Setup-win-x64.exe",
+   "from": "build-4.0-run/release",
+   "sha256": "2036ff10e85857e9e97760d5fce426aec7f6fd879ecdb9bb165ddfe37d7a1a43",
+   "found_at": []
+  },
+  {
+   "file": "Muse4AI-2.1.0-beta.1-linux-x64.tar.gz",
+   "from": "build-4.0-run/release",
+   "sha256": "2829dca3ddfe43b89b12d83861a52e3adfe819191c540a4f8952ba258a4bfa96",
+   "found_at": []
+  },
+  {
+   "file": "Muse4AI-2.1.0-beta.1-win-x64.zip",
+   "from": "build-4.0-run/release",
+   "sha256": "8ca43c31f0a03ed0ddb78ef752f85488eee5d3e06787b57f45f223129923aeaf",
+   "found_at": []
+  },
+  {
+   "file": "Muse4AI-2.1.0-beta.1-linux-x64.tar.gz",
+   "from": "build-4.0-run/release/run43/Muse4AI-Linux-43",
+   "sha256": "fd4ef256038d38a9b2c0c4ed7f65dd800b7121f0078a9cdc6e8cf46387c9a29b",
+   "found_at": []
+  },
+  {
+   "file": "Muse4AI-2.1.0-beta.1-Setup-win-x64.exe",
+   "from": "build-4.0-run/release/run43/Muse4AI-Windows-43",
+   "sha256": "d0fae28c20575adc14d0df0f9b648c6b84f6fc81a7206048acbcb9f403cc4e75",
+   "found_at": []
+  },
+  {
+   "file": "Muse4AI-2.1.0-beta.1-win-x64.zip",
+   "from": "build-4.0-run/release/run43/Muse4AI-Windows-43",
+   "sha256": "e1a530c2999dc168aa303b1b5d34d129fbbd9cc7f7ec904c01d5b4c30c521614",
+   "found_at": []
+  },
+  {
+   "file": "Muse4AI-2.1.0-beta.1-linux-x64.tar.gz",
+   "from": "build-4.0-run/release/run44/Muse4AI-Linux-44",
+   "sha256": "0b93fe6d944ddd22559710075d1a24e66e153c84d40ede9b9019a8d91829f44d",
+   "found_at": []
+  },
+  {
+   "file": "Muse4AI-2.1.0-beta.1-Setup-win-x64.exe",
+   "from": "build-4.0-run/release/run44/Muse4AI-Windows-44",
+   "sha256": "833da25193b4d2a5bf2a4f5f463b24f2672c435653c1f67e4dd4c0c2ec42ec5e",
+   "found_at": []
+  },
+  {
+   "file": "Muse4AI-2.1.0-beta.1-win-x64.zip",
+   "from": "build-4.0-run/release/run44/Muse4AI-Windows-44",
+   "sha256": "23831b8f653f12d5b270b3b76c62b01baa68ff45f921b0618adacc5ac0f9fe2d",
+   "found_at": []
+  },
+  {
+   "file": "Muse4AI-2.1.0-beta.1-linux-x64.tar.gz",
+   "from": "build-4.0-run/release/run45/Muse4AI-Linux-45",
+   "sha256": "16d53b87691aa6eee379218261d740a6d5d1e938fa5f36daa3b04dbec726048a",
+   "found_at": []
+  },
+  {
+   "file": "Muse4AI-2.1.0-beta.1-Setup-win-x64.exe",
+   "from": "build-4.0-run/release/run45/Muse4AI-Windows-45",
+   "sha256": "1695e8820b957c4690acf4c457f1ea16329a8a0024ee3b6e8d4f9398e753dee0",
+   "found_at": []
+  },
+  {
+   "file": "Muse4AI-2.1.0-beta.1-win-x64.zip",
+   "from": "build-4.0-run/release/run45/Muse4AI-Windows-45",
+   "sha256": "b4541a7ec63e3a8c58ae771e54b566b73743d8ce4b38d68ccb9e0b59dc138a5d",
+   "found_at": []
+  },
+  {
+   "file": "Muse4AI-2.1.0-beta.1-linux-x64.tar.gz",
+   "from": "build-4.0-run/release/run46/Muse4AI-Linux-46",
+   "sha256": "c17e7a694efb2299443391b2f1b706979075985fc1efc907e8d4ab569641f863",
+   "found_at": [
+    "website"
+   ]
+  },
+  {
+   "file": "Muse4AI-2.1.0-beta.1-Setup-win-x64.exe",
+   "from": "build-4.0-run/release/run46/Muse4AI-Windows-46",
+   "sha256": "939939a16e0e8ad03322727ff572160e31c17c6a0b6af6b8b7a05be22080c109",
+   "found_at": [
+    "website"
+   ]
+  },
+  {
+   "file": "Muse4AI-2.1.0-beta.1-win-x64.zip",
+   "from": "build-4.0-run/release/run46/Muse4AI-Windows-46",
+   "sha256": "7c56e979a5ddfd507f1db705a8863832393464063f1eeb1533fbed1cbfafc0a5",
+   "found_at": []
+  },
+  {
+   "file": "Muse4AI-2.1.0-beta.2-linux-x64.tar.gz",
+   "from": "build-4.0-run/rel41/ci52/Muse4AI-Linux-52",
+   "sha256": "54d4ab011b7725c0b12617200860dbe248b4bf82864a92c2a8b0882d5d6ea93d",
+   "found_at": [
+    "website"
+   ]
+  },
+  {
+   "file": "Muse4AI-2.1.0-beta.2-Setup-win-x64.exe",
+   "from": "build-4.0-run/rel41/ci52/Muse4AI-Windows-52",
+   "sha256": "97d0af758f3d8b8a08cd248a65983c425d002fc1edbd084ead28c209cafd9a9b",
+   "found_at": [
+    "website"
+   ]
+  },
+  {
+   "file": "Muse4AI-2.1.0-beta.2-win-x64.zip",
+   "from": "build-4.0-run/rel41/ci52/Muse4AI-Windows-52",
+   "sha256": "7924c685c853d2ab856ec88ee4ebea7dbc8de33517451e97f57888dc094495b1",
+   "found_at": []
+  },
+  {
+   "file": "Muse4AI-2.1.1-beta.1-Setup-win-x64.exe",
+   "from": "build53-run/release-beta1",
+   "sha256": "fbbed1c8cd6f0f356a170763c73641e680b3fa07c7ddfeb69fa24bb38d244338",
+   "found_at": [
+    "GitHub v2.1.1-beta.1",
+    "website"
+   ]
+  },
+  {
+   "file": "Muse4AI-2.1.1-beta.1-linux-x64.tar.gz",
+   "from": "build53-run/release-beta1",
+   "sha256": "4fdfecf01f0ac2fc67e140f8a1b6863e31d3185bc60af119d732e266ee82a438",
+   "found_at": [
+    "GitHub v2.1.1-beta.1",
+    "website"
+   ]
+  },
+  {
+   "file": "Muse4AI-2.1.1-beta.1-win-x64.zip",
+   "from": "build53-run/release-beta1",
+   "sha256": "4aa9794aa2d91d428f1eae9410bc8c66f25e1975a8158dafd4cc68c7b2e04b3a",
+   "found_at": [
+    "GitHub v2.1.1-beta.1"
+   ]
+  },
+  {
+   "file": "Muse4AI-2.1.1-beta.2-Setup-win-x64.exe",
+   "from": "build53-run/release-beta2",
+   "sha256": "160539a1541e085710b98d81b7b192974beab0971422771da8cde04cdf08a117",
+   "found_at": [
+    "GitHub v2.1.1-beta.2",
+    "website"
+   ]
+  },
+  {
+   "file": "Muse4AI-2.1.1-beta.2-linux-x64.tar.gz",
+   "from": "build53-run/release-beta2",
+   "sha256": "8545bb3c5a8f065fb09a075dc20e1c893f5898ee74fa76243e2aa364bc729e3d",
+   "found_at": [
+    "GitHub v2.1.1-beta.2",
+    "website"
+   ]
+  },
+  {
+   "file": "Muse4AI-2.1.1-beta.2-win-x64.zip",
+   "from": "build53-run/release-beta2",
+   "sha256": "f4c1bfe0f2e36a4059fdbb642f718d8b2319651d87c5a0137a31c54f632911fc",
+   "found_at": [
+    "GitHub v2.1.1-beta.2"
+   ]
+  },
+  {
+   "file": "final-installer-main.exe",
+   "from": "build53-run",
+   "sha256": "cceddb0dde989a984ae1b4486936bdd787502003579f52c57dfba6faeb1ddec1",
+   "found_at": []
+  },
+  {
+   "file": "Muse4AI-2.1.1-beta.3-Setup-win-x64.exe",
+   "from": "beta3-run/release-beta3",
+   "sha256": "6536c9a36a402ca13d631b0f22bb0862fcfef9afce518faced963357951bbd06",
+   "found_at": [
+    "GitHub v2.1.1-beta.3",
+    "website"
+   ]
+  },
+  {
+   "file": "Muse4AI-2.1.1-beta.3-linux-x64.tar.gz",
+   "from": "beta3-run/release-beta3",
+   "sha256": "3b7dfb75066963c10f3886cc49157e1b58e873f0025c3dfdf842ab7f96156e31",
+   "found_at": [
+    "GitHub v2.1.1-beta.3",
+    "website"
+   ]
+  },
+  {
+   "file": "Muse4AI-2.1.1-beta.3-win-x64.zip",
+   "from": "beta3-run/release-beta3",
+   "sha256": "7914df0cc2b2631a78bd567a73b260e8635cf8da4e54ddc13edcc7b4e7f56cfd",
+   "found_at": [
+    "GitHub v2.1.1-beta.3"
+   ]
+  },
+  {
+   "file": "Muse4AI-2.1.1-beta.4-Setup-win-x64.exe",
+   "from": "beta4-run/release-beta4",
+   "sha256": "72cb1b61f23a186eaa2aec7a29b09d66bdb5cd696d24231c431a829a263f6428",
+   "found_at": [
+    "GitHub v2.1.1-beta.4",
+    "website"
+   ]
+  },
+  {
+   "file": "Muse4AI-2.1.1-beta.4-linux-x64.tar.gz",
+   "from": "beta4-run/release-beta4",
+   "sha256": "bfc25c5fa923320bf9a137f900bbe01711bc3acde50d917bc889ac0e438ed340",
+   "found_at": [
+    "GitHub v2.1.1-beta.4",
+    "website"
+   ]
+  },
+  {
+   "file": "Muse4AI-2.1.1-beta.4-mac-arm64.zip",
+   "from": "beta4-run/release-beta4",
+   "sha256": "4144e1c1fdc1dd2b0607d16c9f0b91e3536da65badcd0caa53eb37b267f789db",
+   "found_at": [
+    "GitHub v2.1.1-beta.4",
+    "website"
+   ]
+  },
+  {
+   "file": "Muse4AI-2.1.1-beta.4-win-x64.zip",
+   "from": "beta4-run/release-beta4",
+   "sha256": "50bdf31ab26a3cff005ed3e89ec67b90db5dc99bec9992cb5dac4350af7d2bf0",
+   "found_at": [
+    "GitHub v2.1.1-beta.4"
+   ]
+  }
+ ]
+}
