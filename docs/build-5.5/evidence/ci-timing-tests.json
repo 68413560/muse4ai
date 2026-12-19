@@ -1,0 +1,21 @@
+{
+  "why": "Two tests failed at random on GitHub's Windows runner and turned contributors' pull requests red although their change was fine.",
+  "failures_seen": [
+    { "run": 50351051353, "test": "gw-flow.test.ts AC-CC-07", "message": "expected 2735.79 to be less than or equal to 1400" },
+    { "run": 50453323841, "test": "b2-audit.test.ts AC-CC-09 (line 457)", "message": "expected false to be true" }
+  ],
+  "changes": {
+    "AC-CC-09": "The UI turn and the HTTP turns end when the test says so (generateGate, holdTurns) instead of after 400 ms and 600 ms; ten scheduler passes run while the UI turn holds the page before 'no read' is asserted.",
+    "AC-CC-07": "Each measured gap is compared with the gap the app asked for: never sooner (-5 ms), at most 0.2 s later after taking off time in which the test process could not run (loopStalls); exactly 19 gaps are asked for 20 sends."
+  },
+  "rules_broken_on_purpose": [
+    { "id": "M1c", "what": "a Usage read may start while a UI turn holds the page (both guards off)", "result": "caught: expected 1 to be 0", "before_this_change": "not caught" },
+    { "id": "M2", "what": "no Usage read while HTTP turns are live", "result": "caught (timeout waiting for the read)" },
+    { "id": "M3", "what": "the pacing gate does not wait", "result": "caught: expected 1.15 to be greater than or equal to 1111" },
+    { "id": "M4", "what": "the pacing gate waits 0.3 s too long", "result": "caught: expected 1196.9 to be less than or equal to 1096" },
+    { "id": "M5", "what": "two gaps asked per send", "result": "caught: expected 38 gaps to be 19" }
+  ],
+  "machine_stall_simulated": { "what": "the test process blocked for 1.5 s in the middle of the run", "raw_max_gap_ms": 1968, "stall_measured_ms": 1463, "old_limit_ms": 1400, "result": "new test passes; the old assertion would have failed" },
+  "suite": { "passed": 1335, "skipped": 7, "typecheck_exit": 0, "at": "2026-12-19T08:34Z" },
+  "tool": "Files .lovable/community-run/mut.py"
+}

@@ -2,7 +2,7 @@ import type { MuseCheckpoint } from "../../shared/museExtend";
 import type { CapabilityKey, ErrorClass, ExtendMode, JobKind, Quota } from "../../shared/types";
 import { fakeVibesMp4 } from "./vibes/fake";
 import { parseQuota } from "./muse/driver";
-import { AdapterError, type MediaRef, type MuseAdapter, type ObserveHooks, type ObserveResult, type SubmitHooks, type SubmitResult, type SubmitSpec, sleep, throwIfAborted } from "./types";
+import { AbortedError, AdapterError, type MediaRef, type MuseAdapter, type ObserveHooks, type ObserveResult, type SubmitHooks, type SubmitResult, type SubmitSpec, sleep, throwIfAborted } from "./types";
 
 // Scripted fake adapter for tests and demo/E2E mode (B19). Never touches the network.
 
@@ -20,6 +20,8 @@ export interface FakeConfig {
   /** The Muse identity read takes this long (a real page fetch does), so other scheduler passes run meanwhile. */
   identityDelayMs?: number;
   generateDelayMs?: number;
+  /** Holds a running turn (observe) until this resolves, so a test decides when it ends instead of racing a delay. */
+  generateGate?: Promise<void>;
   script?: FakeStep[]; // consumed in order, one per matching phase
   history?: Map<string, string>; // prompt → remoteRef (for findByPrompt)
   ip?: string;
@@ -54,6 +56,20 @@ export interface FakeConfig {
     /** Hold observeExtend until this resolves (crash/concurrency tests). */
     gate?: Promise<void>;
   };
+}
+
+/** Waits for a test's gate, but gives way at once when the turn is cancelled. */
+function gated(gate: Promise<void>, signal?: AbortSignal): Promise<void> {
+  throwIfAborted(signal);
+  if (!signal) return gate;
+  return new Promise<void>((resolve, reject) => {
+    const stop = () => reject(new AbortedError());
+    signal.addEventListener("abort", stop, { once: true });
+    void gate.then(() => {
+      signal.removeEventListener("abort", stop);
+      resolve();
+    });
+  });
 }
 
 // Minimal valid media payloads.
@@ -127,6 +143,7 @@ export class FakeAdapter implements MuseAdapter {
 
   async observe(remoteRef: string | null, kind: JobKind, hooks: ObserveHooks): Promise<ObserveResult> {
     this.calls.observe++;
+    if (this.cfg.generateGate) await gated(this.cfg.generateGate, hooks.signal);
     await sleep(this.cfg.generateDelayMs ?? 10, hooks.signal);
     const step = this.take("observe");
     if (step && "error" in step) throw new AdapterError(step.error as ErrorClass, "fake observe error", { resetAt: (step as { resetAt?: number }).resetAt ?? null, afterSend: true });

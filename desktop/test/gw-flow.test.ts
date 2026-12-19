@@ -3,7 +3,7 @@ import path from "node:path";
 import { afterEach, describe, expect, it } from "vitest";
 import { publicJob } from "../src/shared/jobMachine";
 import { defaultFakeReply, FakeHttpChannel } from "../src/main/adapter/fakeGateway";
-import { job, makeHarness, seedAccounts, settle, textJob, type Harness } from "./helpers";
+import { job, loopStalls, makeHarness, seedAccounts, settle, textJob, type Harness } from "./helpers";
 import { Services } from "../src/main/services";
 
 let h: Harness;
@@ -634,29 +634,67 @@ describe("Build 2.0 R98/R101 — concurrency on one account", () => {
   });
 
   it("AC-CC-07: 20 jobs piled on one account (production pacing) → every gap between two consecutive sends is 0.4–1.2 s (+ ≤ 0.2 s processing)", async () => {
-    // The production gap (400–1200 ms random) instead of FAST_HTTP's 1 ms.
+    // The production gap (400–1200 ms random) instead of FAST_HTTP's 1 ms; every gap the app asks for is kept.
     const { submitGap } = await import("../src/shared/execution");
-    h = makeHarness({ gw: () => ({ completeMs: 50 }), httpTimings: { submitGap: () => submitGap() } });
-    const [a] = await seedAccounts(h, ["Mây"]);
-    const ids = Array.from({ length: 20 }, (_, i) => h.coord.createChatJob(chat(`Giãn cách ${i}`, { accountPref: a })));
-    h.coord.runScheduler();
-    await until(() => h.channels.has(a));
-    const ch = h.channels.get(a)!;
-    const at: number[] = [];
-    const realSend = ch.send.bind(ch);
-    ch.send = async (sid, items) => {
-      at.push(performance.now());
-      return realSend(sid, items);
+    const asked: number[] = [];
+    const gap = () => {
+      const g = submitGap();
+      asked.push(g);
+      return g;
     };
-    await until(() => ids.every(settled), 30_000);
-    expect(ids.map((x) => [job(h, x).state, job(h, x).errorMessage])).toEqual(Array(20).fill(["completed", null]));
-    expect(at.length).toBeGreaterThanOrEqual(19); // the first send may already be under way when the hook is set
-    const gaps = at.slice(1).map((t, i) => t - at[i]);
-    for (const g of gaps) {
-      expect(g).toBeGreaterThanOrEqual(400 - 5);
-      expect(g).toBeLessThanOrEqual(1200 + 200);
+    h = makeHarness({ gw: () => ({ completeMs: 50 }), httpTimings: { submitGap: gap } });
+    const [a] = await seedAccounts(h, ["Mây"]);
+    const stalls = loopStalls();
+    try {
+      const ids = Array.from({ length: 20 }, (_, i) => h.coord.createChatJob(chat(`Giãn cách ${i}`, { accountPref: a })));
+      h.coord.runScheduler();
+      await until(() => h.channels.has(a));
+      const ch = h.channels.get(a)!;
+      const at: number[] = [];
+      const realSend = ch.send.bind(ch);
+      ch.send = async (sid, items) => {
+        at.push(performance.now());
+        return realSend(sid, items);
+      };
+      await until(() => ids.every(settled), 30_000);
+      expect(ids.map((x) => [job(h, x).state, job(h, x).errorMessage])).toEqual(Array(20).fill(["completed", null]));
+      expect(h.gwCfg(a).sent).toHaveLength(20);
+      // One wait per send after the first: no send skips the gate and none waits twice.
+      expect(asked).toHaveLength(19);
+      for (const g of asked) {
+        expect(g).toBeGreaterThanOrEqual(400);
+        expect(g).toBeLessThanOrEqual(1200);
+      }
+      expect(at.length).toBeGreaterThanOrEqual(19); // the first send may already be under way when the hook is set
+      const gaps = at.slice(1).map((t, i) => t - at[i]);
+      const wanted = asked.slice(asked.length - gaps.length); // the last gap asked for belongs to the last send
+      gaps.forEach((g, i) => {
+        // Never sooner than the gap the app asked for …
+        expect(g).toBeGreaterThanOrEqual(wanted[i] - 5);
+        // … and at most 0.2 s of the app's own processing later. Time during which this test process could not run at
+        // all (a starved CI runner) is the machine's, not the app's, and is taken off.
+        expect(g - stalls.between(at[i], at[i + 1])).toBeLessThanOrEqual(wanted[i] + 200);
+      });
+    } finally {
+      stalls.stop();
     }
   }, 40_000);
+
+  it("the stall meter the pacing check relies on: a blocked event loop is reported for the time it falls in, and for no other", async () => {
+    const before = performance.now();
+    const stalls = loopStalls();
+    try {
+      const from = performance.now();
+      const end = from + 300;
+      while (performance.now() < end); // the machine keeps this process from running for 0.3 s
+      await new Promise((r) => setTimeout(r, 120)); // the meter's next tick sees it
+      const to = performance.now();
+      expect(stalls.between(from, to)).toBeGreaterThanOrEqual(240); // 300 ms minus one 50 ms tick, with margin
+      expect(stalls.between(before - 1_000, before - 500)).toBe(0);
+    } finally {
+      stalls.stop();
+    }
+  });
 
   it("AC-CC-01: max 21 is refused; changing the mode keeps running jobs on their path", async () => {
     h = makeHarness({ gw: () => ({}) });

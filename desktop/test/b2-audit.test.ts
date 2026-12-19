@@ -434,13 +434,16 @@ describe("AC-CC-09 — Usage reads with concurrent turns (R103)", () => {
   });
 
   it("a read runs while only HTTP turns are live; never while a UI turn holds the main page; Usage read as used up → no new send on either path while running turns finish", async () => {
-    h = makeHarness({ gw: () => ({ completeMs: 600 }), httpTimings: LONG });
+    // The test, not a timer, decides when the UI turn and the HTTP turns end: with fixed delays (400 ms against
+    // 600 ms) a slow machine let the HTTP turns finish before the read, and step 2 had nothing live to show.
+    h = makeHarness({ gw: () => ({ holdTurns: true }), httpTimings: LONG });
     const [a] = await seedAccounts(h, ["Mây"]);
     h.fakeCfg(a).now = () => h.clock.t;
     h.fakeCfg(a).quota = usage(40);
     h.repo.updateAccount(a, { quota: snap(40, h.clock.t - 11 * MIN) });
+    let endUiTurn!: () => void;
+    h.fakeCfg(a).generateGate = new Promise<void>((r) => (endUiTurn = r));
     // 1) A UI turn on the main page: 5 sent since the read (reason b) but no read while it runs.
-    h.fakeCfg(a).generateDelayMs = 400;
     h.coord.setExecution(a, { mode: "ui", maxConcurrent: 10, uiMaxConcurrent: 2 });
     h.clock.t += 1000;
     const [ui] = h.coord.createJobs(textJob("Lượt giao diện"));
@@ -449,16 +452,24 @@ describe("AC-CC-09 — Usage reads with concurrent turns (R103)", () => {
     h.clock.t += 1000;
     const http = Array.from({ length: 4 }, (_, i) => h.coord.createJobs(textJob(`HTTP ${i}`))[0]);
     await until(() => (h.gwCfg(a).sent?.length ?? 0) === 4);
+    // The read is due now (5 sent), and scheduler passes keep coming while the UI turn holds the page: none starts it.
+    for (let pass = 0; pass < 10; pass++) {
+      h.coord.runScheduler();
+      await new Promise((r) => setTimeout(r, 5));
+    }
     expect(job(h, ui).state).not.toBe("completed");
     expect(h.fakeCfg(a).quotaReads ?? 0).toBe(0);
     // 2) The UI turn ends; the HTTP turns are still live → the read goes ahead now.
     h.fakeCfg(a).quota = usage(100, ADD_NONE); // Muse now shows nothing left
+    endUiTurn();
     await until(() => (h.fakeCfg(a).quotaReads ?? 0) === 1, 8_000);
-    expect(http.some((id) => !settled(id))).toBe(true);
+    expect(http.map(settled)).toEqual([false, false, false, false]);
+    await until(() => job(h, ui).state === "completed");
     // 3) Used up: the account stops taking new sends on both paths; the running HTTP turns finish.
     await until(() => h.repo.getAccount(a)!.state === "limit_reached");
     const [blocked] = h.coord.createJobs(textJob("Sau khi hết hạn mức", { accountPref: a }));
     const blockedChat = h.coord.createChatJob(chat("Hỏi sau khi hết hạn mức", { accountPref: a }));
+    h.gwCfg(a).holdTurns = false;
     await until(() => http.every(settled), 8_000);
     for (const id of http) expect(job(h, id)).toMatchObject({ state: "completed", execPath: "http" });
     expect(job(h, blocked).state).toBe("queued");

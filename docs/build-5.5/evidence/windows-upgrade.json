@@ -1,0 +1,21 @@
+{
+  "version": "2.1.1-beta.4",
+  "installed": true,
+  "four_employees": true,
+  "store_schema": 9,
+  "source": "b6217af2493f51c41719c6bfda3830079a76b91d",
+  "installer_sha256": "72cb1b61f23a186eaa2aec7a29b09d66bdb5cd696d24231c431a829a263f6428",
+  "backup": [
+    "copied to C:\\MuseStudioLab\\h55-release-beta4\\data-before-20261219-075438 : 258 files, 55305206 bytes (source 258 files, 55305206 bytes)",
+    "BACKUP VERIFIED: same file count, same bytes, same store hash"
+  ],
+  "log": [
+    "setup sha 72CB1B61F23A186EAA2AEC7A29B09D66BDB5CD696D24231C431A829A263F6428",
+    "installer exit: 0 after 30s · current: 2.1.1-beta.3 -> 2.1.1-beta.4",
+    "installed: 2.1.1-beta.4 · folders: app-2.1.1-beta.3, app-2.1.1-beta.4, bin, tools",
+    "processes: 4 · from: app-2.1.1-beta.4 · window: False",
+    "health: {\"ok\":true,\"service\":\"muse4ai\",\"instance\":\"4e010e38ba06d7eb8eeaf479\"}",
+    "store: muse.sqlite=5218304 muse.sqlite-shm=32768 muse.sqlite-wal=32",
+    "employees: 4"
+  ]
+}

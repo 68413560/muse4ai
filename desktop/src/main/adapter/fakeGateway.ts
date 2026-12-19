@@ -69,6 +69,12 @@ export interface FakeGwConfig {
   cancelled?: string[];
   /** Muse does not accept a stop (the call answers false; the app must not depend on it). */
   cancelRefused?: boolean;
+  /**
+   * While true, no turn finishes, however long ago its `completeMs` ran out; clearing it lets them finish. For tests
+   * that must act while turns are still live: racing a short `completeMs` against the test's own steps fails on a slow
+   * machine (public CI, 19/12).
+   */
+  holdTurns?: boolean;
 }
 
 interface Turn {
@@ -288,7 +294,7 @@ export class FakeHttpChannel implements HttpChannel {
       for (const sid of this.subscribed) {
         const conv = FakeHttpChannel.sessions.get(sid);
         for (const t of conv?.turns ?? []) {
-          if (!t.announced && now >= t.doneAt) {
+          if (!t.announced && this.finished(t, now)) {
             t.announced = true;
             if (t.reply.filesOnly) continue; // no live completion event either: only history + the conversation list
             if (t.reply.files?.length && !t.reply.filesLateMs) this.queue.push({ sess: sid, seq: null, kind: "files", files: t.reply.files.map((f, i) => this.fileRef(sid, conv!.turns.indexOf(t), i, f)), at: now });
@@ -299,6 +305,10 @@ export class FakeHttpChannel implements HttpChannel {
     }
     const events = this.queue.splice(0);
     return { next: 0, dropped: 0, events, open: this.open };
+  }
+
+  private finished(t: Turn, now: number): boolean {
+    return !this.cfg.holdTurns && now >= t.doneAt;
   }
 
   private fileRef(sid: string, turn: number, i: number, f: { name: string; mime: string; bytes: Uint8Array; declaredBytes?: number | null }): GwFile {
@@ -313,7 +323,7 @@ export class FakeHttpChannel implements HttpChannel {
     if (!conv) return { turns: [], userMsgs: 0, unknownShape: false };
     const now = Date.now();
     const turns: GwTurn[] = conv.turns.map((t, idx) => {
-      const done = now >= t.doneAt;
+      const done = this.finished(t, now);
       const early = !!t.reply.early && now >= t.at + (t.reply.early.fromMs ?? 0);
       return {
         user: { text: museUserText(t.user, t.items), prompt: t.user, atMs: t.at },
@@ -343,7 +353,7 @@ export class FakeHttpChannel implements HttpChannel {
     const conv = FakeHttpChannel.sessions.get(sessionId);
     const last = conv?.turns[conv.turns.length - 1];
     if (!last) return null;
-    const done = Date.now() >= last.doneAt;
+    const done = this.finished(last, Date.now());
     return { status: done ? (last.reply.status ?? "completed") : "running", updatedAtMs: Math.floor((done ? last.doneAt : last.at) / 1000) * 1000 };
   }
 

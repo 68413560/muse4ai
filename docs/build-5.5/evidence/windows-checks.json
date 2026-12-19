@@ -1,0 +1,15 @@
+{
+  "machine": "Windows lab, standard install upgraded from 2.1.1-beta.3 to 2.1.1-beta.4 with the released EXE",
+  "api_status_version": "2.1.1-beta.4",
+  "cli": { "version": "2.1.1-beta.4", "help_line": "reply <code> --pick <n> [--wait]     answer with the n-th option Muse offered, exactly as it was shown" },
+  "direct_connection": {
+    "settings_proxy_button": "Thêm kết nối trực tiếp",
+    "confirmation_shown_before_anything_is_added": true,
+    "answered": "Không",
+    "proxies_before": 6,
+    "proxies_after": 6,
+    "direct_entry_added": false
+  },
+  "reference_video": "media-reference-video.json",
+  "pictures": "kept outside the repository (they show test-account names)"
+}

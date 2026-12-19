@@ -244,6 +244,28 @@ export async function seedAccounts(h: Harness, aliases: string[]): Promise<strin
   return ids;
 }
 
+/**
+ * How long this process's event loop could not run (a starved CI runner, a long garbage collection), measured by a
+ * 50 ms timer's lateness. A test of real pacing takes `between(a, b)` off a measured gap, so it judges what the app
+ * added, not how long the machine kept the test waiting: on GitHub's Windows runner one 0.4–1.2 s gap was measured as
+ * 2.7 s (run 50351051353). Lateness below 25 ms is not counted — a Windows timer is up to 16 ms late by itself.
+ * `between` uses performance.now() times; a late tick counts for every window it overlaps.
+ */
+export function loopStalls(periodMs = 50, slackMs = 25): { between: (from: number, to: number) => number; stop: () => void } {
+  const late: { from: number; to: number; ms: number }[] = [];
+  let prev = performance.now();
+  const timer = setInterval(() => {
+    const now = performance.now();
+    const ms = now - prev - periodMs;
+    if (ms > slackMs) late.push({ from: prev, to: now, ms });
+    prev = now;
+  }, periodMs);
+  return {
+    between: (from, to) => late.filter((x) => x.to > from && x.from < to).reduce((sum, x) => sum + x.ms, 0),
+    stop: () => clearInterval(timer),
+  };
+}
+
 export async function settle(h: Harness, rounds = 30): Promise<void> {
   for (let i = 0; i < rounds; i++) {
     h.coord.runScheduler();
