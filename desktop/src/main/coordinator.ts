@@ -401,6 +401,8 @@ export class Coordinator {
     let recovered = 0;
     // Steps of the previous run that never ended would show “Đang chạy” forever; the jobs themselves are reconciled below.
     const interrupted = this.repo.closeOpenAttempts(now, "app đóng trước khi bước này xong");
+    // A conversation whose turn is held by a job that already ended would refuse every next turn (conversation_busy).
+    const freedTurns = this.repo.releaseFinishedConversationTurns();
     const nonTerminal = this.repo.jobsInStates(["queued", "held", "preparing", "submitting", "submitted", "generating", "downloading", "download_retry", "retry_wait", "needs_review"]);
     for (const j of nonTerminal) {
       if (j.state !== "needs_review") recovered++;
@@ -417,7 +419,7 @@ export class Coordinator {
     const review = this.repo.countJobs(["needs_review"]);
     this.media().cleanupOrphans(new Set(this.repo.jobsInStates(["submitting", "submitted", "generating", "downloading", "download_retry"]).map((j) => j.id)));
     this.recovered = recovered > 0 || review > 0 ? { recovered, review } : null;
-    this.d.log("info", "recovery", "restored queue", { recovered, review, interrupted, at: now });
+    this.d.log("info", "recovery", "restored queue", { recovered, review, interrupted, freedTurns, at: now });
   }
 
   private media(): MediaStore {
@@ -618,6 +620,8 @@ export class Coordinator {
     if (to === "failed") extra.seen = false;
     if (TERMINAL.has(to) && !patch.completedAt) extra.completedAt = this.now();
     const updated = this.repo.updateJob(cur.id, { ...patch, ...extra, state: to }, this.now());
+    // An ended job no longer holds its conversation's turn, however it ended (cancel included).
+    if (TERMINAL.has(to)) this.repo.releaseConversationTurn(cur.id);
     this.emitJob(updated);
     if (cur.state !== to) {
       this.emitCounts();
@@ -2079,6 +2083,8 @@ export class Coordinator {
     if (isTaskTurnRequest(j.clientRequestId)) throw new CommandError(STAFF_TURN_RETRY, "state");
     if (j.state === "failed" && !isRetryableError(j.errorClass)) throw new CommandError("Muse đã từ chối nội dung này — sửa prompt rồi gửi lại", "state");
     if (j.state !== "failed" && j.state !== "cancelled") throw new CommandError(`Không thử lại được lượt ở trạng thái “${JOB_LABEL[j.state]}”`, "state");
+    // The job gave its conversation's turn back when it ended: take it again, unless another turn holds it now.
+    if (j.conversationId && !this.repo.reserveConversationTurn(j.conversationId, j.id)) throw new CommandError("Hội thoại đang có một lượt chưa xong", "conversation_busy");
     const out = this.setJob(j, "queued", { accountId: null, errorClass: null, errorMessage: null, preSubmitFailures: 0, downloadAttempts: 0, remoteRef: null, submitIntentAt: null, acceptedAt: null, completedAt: null, stateUntil: null });
     this.requestSchedule();
     return out;

@@ -1092,6 +1092,14 @@ export class Repo {
   releaseConversationTurn(jobId: string): void {
     this.db.prepare("UPDATE muse_conversations SET busy_job_id=NULL WHERE busy_job_id=?").run(jobId);
   }
+  /** Start-up — frees turns still held by a job that has ended (or is gone), e.g. one cancelled before this was fixed. */
+  releaseFinishedConversationTurns(): number {
+    return Number(
+      this.db
+        .prepare("UPDATE muse_conversations SET busy_job_id=NULL WHERE busy_job_id IS NOT NULL AND NOT EXISTS (SELECT 1 FROM jobs j WHERE j.id=busy_job_id AND j.state NOT IN ('completed','failed','cancelled'))")
+        .run().changes,
+    );
+  }
   conversationMeta(id: string): { kind: "chat" | "media"; ownerApiKeyId: string | null; busyJobId: string | null } | null {
     if (!/^mc_[0-9a-f-]{36}$/.test(id)) return null;
     const r = this.db.prepare("SELECT kind, owner_api_key_id, busy_job_id FROM muse_conversations WHERE id=?").get(id) as Row | undefined;
