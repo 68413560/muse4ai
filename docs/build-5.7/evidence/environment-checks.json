@@ -1,0 +1,22 @@
+{
+  "local_full_suite": {
+    "result": "incomplete",
+    "passed": 1294,
+    "skipped": 6,
+    "suite_import_failures": 5,
+    "cause": "desktop node_modules removed during sandbox resume; MCP SDK unavailable in later suites"
+  },
+  "isolated_attempts": {
+    "result": "could not start",
+    "cause": "background Files mount unavailable; no app logic exercised"
+  },
+  "final_verification": "use exact-revision GitHub CI, full source sha 73016e65c958976f2c364294f4a3d3442614833a",
+  "targeted_final": {
+    "passed": 30,
+    "sdk_restored": true
+  },
+  "web_suite": {
+    "passed": 77
+  },
+  "ja_zh_missing_translations": 0
+}

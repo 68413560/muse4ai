@@ -1,0 +1,30 @@
+{
+  "url": "https://muse4ai.andrewbabo.com",
+  "checks": [
+    {
+      "locale": "en",
+      "safe_manual_install": true,
+      "personal_cli_path": true,
+      "no_page_overflow": true
+    },
+    {
+      "locale": "vi",
+      "safe_manual_install": true,
+      "personal_cli_path": true,
+      "no_page_overflow": true
+    },
+    {
+      "locale": "zh",
+      "safe_manual_install": true,
+      "personal_cli_path": true,
+      "no_page_overflow": true
+    },
+    {
+      "locale": "ja",
+      "safe_manual_install": true,
+      "personal_cli_path": true,
+      "no_page_overflow": true
+    }
+  ],
+  "pageerrors": []
+}

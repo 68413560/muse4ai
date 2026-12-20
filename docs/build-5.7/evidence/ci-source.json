@@ -1,0 +1,56 @@
+[
+  {
+    "sha": "73016e65c958976f2c364294f4a3d3442614833a",
+    "name": "Windows EXE",
+    "id": 50588648933,
+    "conclusion": "success",
+    "url": "https://github.com/andrew-babo/muse4ai/actions/runs/50588648933",
+    "jobs": [
+      {
+        "name": "package",
+        "conclusion": "success"
+      },
+      {
+        "name": "Linux tar.gz",
+        "conclusion": "success"
+      },
+      {
+        "name": "macOS zip (Apple silicon, experimental)",
+        "conclusion": "success"
+      },
+      {
+        "name": "release",
+        "conclusion": "skipped"
+      }
+    ]
+  },
+  {
+    "sha": "73016e65c958976f2c364294f4a3d3442614833a",
+    "name": "Audit",
+    "id": 50588648829,
+    "conclusion": "success",
+    "url": "https://github.com/andrew-babo/muse4ai/actions/runs/50588648829",
+    "jobs": [
+      {
+        "name": "Dependency vulnerabilities",
+        "conclusion": "success"
+      },
+      {
+        "name": "Leaked keys and passwords",
+        "conclusion": "success"
+      },
+      {
+        "name": "Tests and type check",
+        "conclusion": "success"
+      },
+      {
+        "name": "Live service check",
+        "conclusion": "skipped"
+      },
+      {
+        "name": "Open an issue when the weekly audit fails",
+        "conclusion": "skipped"
+      }
+    ]
+  }
+]
