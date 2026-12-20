@@ -15,7 +15,8 @@ import {
   type TunnelBinary,
 } from "../../shared/api/constants";
 import type { TunnelState, TunnelStatus } from "../../shared/types";
-import { childEnv as baseEnv, defaultProcessPath, freePort, samePath, sha256File } from "./childProc";
+import { extractTarGzEntryStrict } from "./archive";
+import { HashMismatchError, childEnv as baseEnv, defaultProcessPath, downloadVerified, freePort, removeFile, samePath, sha256File } from "./childProc";
 
 // R30 — cloudflared as a hidden child process of the app: pinned build + SHA-256, no service, no machine config,
 // token only in the child's environment, "online" only after the public URL answers with our instance id.
@@ -254,6 +255,7 @@ export class TunnelManager {
       throw new Error(TUNNEL_MSG.hashMismatch);
     }
     this.set("downloading", { progress: 0, error: null });
+    if (b.archive) return this.ensureFromArchive(gen, b, b.archive, exe);
     const part = `${exe}.part`;
     const ac = new AbortController();
     const timer = setTimeout(() => ac.abort(), TUNNEL_DOWNLOAD_TIMEOUT_MS);
@@ -298,6 +300,54 @@ export class TunnelManager {
       throw new Error(TUNNEL_MSG.download);
     } finally {
       clearTimeout(timer);
+    }
+  }
+
+  /**
+   * macOS (issue #36): Cloudflare ships cloudflared only as a .tgz. The archive is checked against its pinned SHA-256
+   * before it is read, the one pinned entry is taken out by exact name and size (`extractTarGzEntryStrict`), and that
+   * file must match the executable's pinned SHA-256 before it gets its final name; the archive never stays on disk.
+   */
+  private async ensureFromArchive(gen: number, b: TunnelBinary, a: NonNullable<TunnelBinary["archive"]>, exe: string): Promise<string> {
+    const archive = path.join(this.d.binDir, path.basename(new URL(b.url).pathname));
+    const part = `${exe}.part`;
+    try {
+      const got = await downloadVerified({
+        url: b.url,
+        dest: archive,
+        sha256: a.sha256,
+        expectedBytes: b.bytes,
+        timeoutMs: TUNNEL_DOWNLOAD_TIMEOUT_MS,
+        fetch: this.d.fetch,
+        cancelled: () => gen !== this.gen,
+        onProgress: (p) => this.set("downloading", { progress: p }),
+      });
+      let data: Buffer;
+      try {
+        data = await extractTarGzEntryStrict(await fs.promises.readFile(archive), { entry: a.entry, bytes: a.entryBytes });
+      } catch (e) {
+        this.d.log("warn", "tunnel archive refused", { error: (e as Error).message });
+        throw new Error(TUNNEL_MSG.hashMismatch);
+      }
+      const h = createHash("sha256").update(data).digest("hex");
+      if (h !== b.sha256) throw new HashMismatchError(b.sha256, h);
+      fs.writeFileSync(part, data, { mode: 0o755 });
+      fs.chmodSync(part, 0o755);
+      fs.renameSync(part, exe);
+      this.d.log("info", "tunnel binary downloaded and verified", { bytes: got });
+      return exe;
+    } catch (e) {
+      if (e instanceof HashMismatchError) {
+        this.d.log("warn", "downloaded tunnel binary hash mismatch", { expected: e.expected, actual: e.actual });
+        throw new Error(TUNNEL_MSG.hashMismatch);
+      }
+      const msg = (e as Error).message;
+      if (msg === TUNNEL_MSG.hashMismatch || msg === "cancelled") throw e;
+      this.d.log("warn", "tunnel download failed", { error: msg });
+      throw new Error(TUNNEL_MSG.download);
+    } finally {
+      removeFile(archive);
+      removeFile(part);
     }
   }
 

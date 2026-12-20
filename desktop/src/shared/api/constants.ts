@@ -52,11 +52,21 @@ export const API_MAX_HEADER_BYTES = 16 * 1024;
 export const TUNNEL_VERSION = "2026.10.4";
 export interface TunnelBinary {
   url: string;
+  /** SHA-256 of the executable, re-checked before every start (for an archive build: of the file taken out of it). */
   sha256: string;
+  /** Size of the download (progress when the server sends no length). */
   bytes: number;
   file: string;
+  /**
+   * Builds Cloudflare ships only as a .tgz (macOS): the pinned archive and the one regular file taken out of it, by
+   * exact name and size. Windows and Linux download the executable itself and have no `archive`.
+   */
+  archive?: { sha256: string; entry: string; entryBytes: number };
 }
-/** Pinned cloudflared builds. Windows is the product; linux-x64 exists only for the developer E2E sandbox. */
+/**
+ * Pinned cloudflared builds. Windows is the product; linux-x64 exists only for the developer E2E sandbox;
+ * darwin-arm64 serves the experimental Apple silicon build (issue #36). Intel Macs stay unsupported.
+ */
 export const TUNNEL_BINARIES: Record<string, TunnelBinary> = {
   "win32-x64": {
     url: `https://github.com/cloudflare/cloudflared/releases/download/${TUNNEL_VERSION}/cloudflared-windows-amd64.exe`,
@@ -69,6 +79,14 @@ export const TUNNEL_BINARIES: Record<string, TunnelBinary> = {
     sha256: "ae5e8add7884b0531d66bbca4570d1de491ff6da51e4ebe7eb160cdf241d9e42",
     bytes: 40_247_428,
     file: `cloudflared-${TUNNEL_VERSION}`,
+  },
+  "darwin-arm64": {
+    url: `https://github.com/cloudflare/cloudflared/releases/download/${TUNNEL_VERSION}/cloudflared-darwin-arm64.tgz`,
+    // Cloudflare's release notes list this checksum for darwin-arm64: it is the executable inside the .tgz.
+    sha256: "49e7963072b2ca83fb44c09f4d4a7cda52d390c0c9c6f55bac83454a5bc43910",
+    bytes: 19_834_425,
+    file: `cloudflared-${TUNNEL_VERSION}`,
+    archive: { sha256: "68b6bc4080ac1330234db2a9002d07f98b000537a1bd531a687b660d4160fa7f", entry: "cloudflared", entryBytes: 39_485_008 },
   },
 };
 export const TUNNEL_RESTART_DELAYS_S = [2, 5, 15, 30, 60];

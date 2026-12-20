@@ -72,6 +72,10 @@ export async function defaultProcessPath(pid: number): Promise<string | null> {
       );
     });
   }
+  if (process.platform === "darwin") {
+    const p = await darwinProcessPath(pid);
+    if (p) return p;
+  }
   try {
     process.kill(pid, 0);
     return "";
@@ -80,7 +84,37 @@ export async function defaultProcessPath(pid: number): Promise<string | null> {
   }
 }
 
-export const samePath = (a: string, b: string) => (process.platform === "win32" ? a.toLowerCase() === b.toLowerCase() : a === b);
+/**
+ * macOS has no /proc: `lsof` names the files a process has open, and the first "txt" (program text) entry is the
+ * executable it runs from. Null when lsof cannot tell (process gone, or not ours to read); the caller then falls
+ * back to "running, path unknown", which never matches, so nothing is stopped on a guess.
+ */
+export async function darwinProcessPath(pid: number, lsof = "/usr/sbin/lsof"): Promise<string | null> {
+  const { execFile } = await import("node:child_process");
+  return new Promise((resolve) => {
+    execFile(lsof, ["-a", "-p", String(Math.trunc(pid)), "-d", "txt", "-Fn"], { timeout: 10_000 }, (_err, stdout) => resolve(firstLsofName(String(stdout ?? ""))));
+  });
+}
+
+/** The first `n` (name) field of `lsof -F` output, if it is an absolute path. */
+export function firstLsofName(out: string): string | null {
+  for (const line of out.split("\n")) {
+    if (line.startsWith("n/")) return line.slice(1);
+  }
+  return null;
+}
+
+/** On macOS a temp or data folder may sit behind a symlink (/var → /private/var) that lsof resolves; compare real paths. */
+function realOrSame(p: string): string {
+  try {
+    return fs.realpathSync.native(p);
+  } catch {
+    return p;
+  }
+}
+
+export const samePath = (a: string, b: string) =>
+  process.platform === "win32" ? a.toLowerCase() === b.toLowerCase() : process.platform === "darwin" ? a === b || realOrSame(a) === realOrSame(b) : a === b;
 
 /** Minimal environment for a child: enough for Windows networking/DNS, nothing of the app's own env. */
 export function childEnv(extra: Record<string, string | undefined> = {}): NodeJS.ProcessEnv {

@@ -75,3 +75,68 @@ export async function extractEntry(archive: string, entry: string, dest: string)
   const data = /\.zip$/i.test(archive) ? await extractZipEntry(buf, entry) : await extractTarGzEntry(buf, entry);
   await fs.promises.writeFile(dest, data);
 }
+
+export interface StrictEntry {
+  /** Exact path of the one file to take ("./" in front is accepted). */
+  entry: string;
+  /** Exact size of that file. */
+  bytes: number;
+}
+
+/** Slack for tar headers, padding and a few small files (a README, a licence) next to the pinned executable. */
+const STRICT_TAR_SLACK = 1024 * 1024;
+
+/**
+ * Safe extraction for a pinned helper shipped as a .tgz (macOS cloudflared, issue #36). The archive is inflated no
+ * further than the pinned file and the slack can explain (no gzip bomb); every header's checksum must be right; it may
+ * hold only regular files and folders, under relative names without "..", and no PAX/GNU header that renames entries;
+ * exactly one entry has the pinned name, and it has the pinned size. Nothing is written from the archive's names: the
+ * caller picks where the bytes go. The archive's own SHA-256 is checked before this runs; this is the second fence.
+ */
+export async function extractTarGzEntryStrict(buf: Buffer, want: StrictEntry): Promise<Buffer> {
+  let tar: Buffer;
+  try {
+    tar = await gunzip(buf, { maxOutputLength: want.bytes + STRICT_TAR_SLACK });
+  } catch (e) {
+    throw new Error(e instanceof RangeError || (e as NodeJS.ErrnoException).code === "ERR_BUFFER_TOO_LARGE" ? "archive inflates beyond the pinned size" : "not a gzip archive");
+  }
+  const field = (o: number, n: number) => {
+    const s = tar.subarray(o, o + n);
+    const z = s.indexOf(0);
+    return s.toString("utf8", 0, z < 0 ? n : z);
+  };
+  const norm = (name: string) => name.replace(/^(\.\/)+/, "");
+  let found: Buffer | null = null;
+  let off = 0;
+  for (;;) {
+    if (off + 512 > tar.length) throw new Error("truncated tar archive");
+    const header = tar.subarray(off, off + 512);
+    if (header.every((b) => b === 0)) break;
+    let sum = 0;
+    for (let i = 0; i < 512; i++) sum += i >= 148 && i < 156 ? 32 : header[i];
+    const stored = parseInt(field(off + 148, 8).trim() || "-1", 8);
+    if (stored !== sum) throw new Error("corrupt tar header");
+    const sizeText = field(off + 124, 12).trim();
+    if (!/^[0-7]+$/.test(sizeText)) throw new Error("corrupt tar header");
+    const size = parseInt(sizeText, 8);
+    const type = String.fromCharCode(header[156] || 48);
+    const prefix = field(off + 257, 6).startsWith("ustar") ? field(off + 345, 155) : "";
+    const name = norm(prefix ? `${prefix}/${field(off, 100)}` : field(off, 100));
+    if (type !== "0" && type !== "5") throw new Error(`refused tar entry type ${JSON.stringify(type)}`);
+    if (type === "5" && (name === "" || name === ".")) {
+      off += 512 + Math.ceil(size / 512) * 512; // the archive's own top folder ("./")
+      continue;
+    }
+    if (!name || name.startsWith("/") || name.includes("\\") || name.split("/").includes("..")) throw new Error("refused tar entry name");
+    const dataEnd = off + 512 + size;
+    if (dataEnd > tar.length) throw new Error("truncated tar archive");
+    if (type === "0" && name === norm(want.entry)) {
+      if (found) throw new Error(`${want.entry} appears twice in archive`);
+      if (size !== want.bytes) throw new Error(`${want.entry} has ${size} bytes, pinned ${want.bytes}`);
+      found = Buffer.from(tar.subarray(off + 512, dataEnd));
+    }
+    off += 512 + Math.ceil(size / 512) * 512;
+  }
+  if (!found) throw new Error(`${want.entry} not found in archive`);
+  return found;
+}
