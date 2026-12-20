@@ -21,14 +21,14 @@ describe("Issue #36 files from older chat turns", () => {
     await seedAccounts(h, ["Mây"]); rig = await makeApi(h);
     let old: GwFile | undefined;
     const history = FakeHttpChannel.prototype.history;
-    vi.spyOn(FakeHttpChannel.prototype, "history").mockImplementation(async function (sid) {
+    vi.spyOn(FakeHttpChannel.prototype, "history").mockImplementation(async function (this: FakeHttpChannel, sid) {
       const hist = await history.call(this, sid);
       old ??= hist.turns[0]?.files[0];
       if (via === "history" && hist.turns.length > 1 && old) hist.turns[hist.turns.length - 1].files.push(old);
       return hist;
     });
     const poll = FakeHttpChannel.prototype.poll;
-    vi.spyOn(FakeHttpChannel.prototype, "poll").mockImplementation(async function () {
+    vi.spyOn(FakeHttpChannel.prototype, "poll").mockImplementation(async function (this: FakeHttpChannel) {
       const p = await poll.call(this);
       if (via === "stream" && old) for (const e of [...p.events]) if (e.kind === "status") p.events.push({ ...e, kind: "files", files: [old] });
       return p;
@@ -45,13 +45,13 @@ describe("Issue #36 files from older chat turns", () => {
     await seedAccounts(h, ["Mây"]); rig = await makeApi(h);
     let old: GwFile | undefined; let edited = false;
     const history = FakeHttpChannel.prototype.history;
-    vi.spyOn(FakeHttpChannel.prototype, "history").mockImplementation(async function (sid) {
+    vi.spyOn(FakeHttpChannel.prototype, "history").mockImplementation(async function (this: FakeHttpChannel, sid) {
       const hist = await history.call(this, sid); old ??= hist.turns[0]?.files[0];
       if (hist.turns.length > 1 && old) { edited = true; hist.turns[hist.turns.length - 1].files.push({ ...old, byteLen: fixtureMedia("image", 2).length }); }
       return hist;
     });
     const fetch = FakeHttpChannel.prototype.fetchFile;
-    vi.spyOn(FakeHttpChannel.prototype, "fetchFile").mockImplementation(async function (path, max) {
+    vi.spyOn(FakeHttpChannel.prototype, "fetchFile").mockImplementation(async function (this: FakeHttpChannel, path, max) {
       if (edited && path === old?.path) return { data: fixtureMedia("image", 2), contentType: "image/png" };
       return fetch.call(this, path, max);
     });

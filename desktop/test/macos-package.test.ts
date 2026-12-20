@@ -52,13 +52,14 @@ describe("macOS app icon (.icns) from resources/icon.png", () => {
 import { developerIdIdentity, readmeFor, signingPlan, SIGNING_VARS } from "../scripts/mac-signing.mjs";
 
 describe("macOS signing release rules", () => {
-  const credentials = Object.fromEntries(SIGNING_VARS.map((k: string) => [k, "configured"]));
+  const signingVars: string[] = SIGNING_VARS;
+  const credentials = Object.fromEntries(signingVars.map((k) => [k, "configured"]));
   const identity = '  1) ' + "A".repeat(40) + ' "Developer ID Application: Test Owner (ABC1234567)"\n     1 valid identities found';
   it("keeps the preview ad hoc when no Apple credentials exist", () => {
     expect(signingPlan({})).toEqual({ mode: "adhoc" });
     expect(signingPlan({ MAC_CERT_PASSWORD: "  " })).toEqual({ mode: "adhoc" });
   });
-  it.each(SIGNING_VARS)("refuses partially configured signing when %s is missing", (key: string) => {
+  it.each(signingVars)("refuses partially configured signing when %s is missing", (key) => {
     const partial = { ...credentials };
     delete partial[key];
     expect(() => signingPlan(partial)).toThrow(key);
