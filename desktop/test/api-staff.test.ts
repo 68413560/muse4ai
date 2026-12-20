@@ -850,6 +850,24 @@ describe("AC-TSK-12 waiting for the result", () => {
   }, 30_000);
 });
 
+describe("a cancelled turn gives its conversation back", () => {
+  it("rerunning a task whose follow-up was cancelled while Muse answered continues the conversation instead of waiting", async () => {
+    await bienKich();
+    const code = (await gen("POST", "/v1/tasks", { json: { employee: "bien-kich", prompt: "Viết một cảnh" } })).json.task.id as string;
+    expect((await gen("GET", `/v1/tasks/${code}/wait?timeout=20`)).json.task.status).toBe("done");
+    h.gwCfg(A).completeMs = 60_000;
+    await gen("POST", `/v1/tasks/${code}/messages`, { json: { message: "Thêm một cảnh" } });
+    for (let i = 0; i < 250 && sent(A).length < 2; i++) await new Promise((r) => setTimeout(r, 20));
+    expect(sent(A)).toEqual(["Viết một cảnh", "Thêm một cảnh"]);
+    expect((await gen("POST", `/v1/tasks/${code}/cancel`)).json.task.status).toBe("cancelled");
+    h.gwCfg(A).completeMs = 10;
+    expect((await gen("POST", `/v1/tasks/${code}/rerun`)).status).toBe(200);
+    const again = (await gen("GET", `/v1/tasks/${code}/wait?timeout=20`)).json;
+    expect(again).toMatchObject({ timed_out: false, task: { status: "done" } });
+    expect(again.task.turns.map((t: { new_conversation: boolean }) => t.new_conversation)).not.toContain(true);
+  }, 30_000);
+});
+
 describe("ZIP in and out", () => {
   it("an exported employee imports as a new one with the same files and no account; a taken name is numbered, a chosen name must be free", async () => {
     await bienKich();
