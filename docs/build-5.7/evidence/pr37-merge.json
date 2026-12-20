@@ -1,0 +1,46 @@
+{
+  "merge": {
+    "sha": "7eaf87acae0ed8e08190d1d1fcb2a09d21c7f5e9",
+    "merged": true,
+    "message": "Pull Request successfully merged"
+  },
+  "head": "9d0814346cdc1c666a27034a7f37e0db4ad1fbb2",
+  "checks": [
+    {
+      "name": "release",
+      "conclusion": "skipped"
+    },
+    {
+      "name": "Open an issue when the weekly audit fails",
+      "conclusion": "skipped"
+    },
+    {
+      "name": "Live service check",
+      "conclusion": "skipped"
+    },
+    {
+      "name": "Tests and type check",
+      "conclusion": "success"
+    },
+    {
+      "name": "Dependency vulnerabilities",
+      "conclusion": "success"
+    },
+    {
+      "name": "package",
+      "conclusion": "success"
+    },
+    {
+      "name": "macOS zip (Apple silicon, experimental)",
+      "conclusion": "success"
+    },
+    {
+      "name": "Linux tar.gz",
+      "conclusion": "success"
+    },
+    {
+      "name": "Leaked keys and passwords",
+      "conclusion": "success"
+    }
+  ]
+}

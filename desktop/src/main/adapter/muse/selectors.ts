@@ -62,19 +62,20 @@ export const TEXT = {
   /** Words that only a content/policy refusal uses — they win over technical words in the same reply. */
   policyRefusal: /\bpolic(?:y|ies)\b|guideline|\bviolat|inappropriate|harmful|sexually|explicit content|against (?:the|our|meta)|not (?:able|allowed|permitted) to (?:create|generate|make|depict)|can(?:'|’)?t (?:create|generate|make|depict) (?:that|this|images? of|videos? of|content)|违反|不当内容|政策/i,
   settingsLabels: ["Settings", "設定", "设置"],
-  usageHeaders: ["usage", "用量", "使用量"],
+  usageHeaders: ["usage", "用量", "使用量", "使用情况", "使用情況"],
   languageHeaders: ["language", "语言", "語言"],
-  quotaPlan: /^.{1,60}?(?:\s+plan|計劃|计划|方案)$/i,
+  quotaPlan: /^(?:.{1,60}?(?:\s+plan|計劃|计划|方案)|免费版|免費版)$/i,
   quotaReset: /Weekly limit resets? on ([^\n·•|]+)/i,
   quotaResetZh: /(?:每(?:週|周|星期)|週|周)(?:上限|限額|限额|額度|额度)(?:會|会|將|将)?(?:於|于|在)\s*([^\n]+?)\s*(?:重設|重置)/,
-  quotaExtra: /^(?:(?:Additional|Extra)\s+tokens|(?:額外|额外)(?:的)?(?:符元|符記|代幣|代币|令牌|憑證|凭证|tokens))/i,
+  quotaResetZhDate: /(?:每)?(?:週|周)(?:上限|限額|限额|額度|额度)(?:重置|重設|重设)(?:時間|时间)?\s*[:：]\s*([^\n]+)/,
+  quotaExtra: /^(?:(?:Additional|Extra)\s+tokens|(?:額外|额外)(?:的)?(?:使用(?:額度|额度)|詞元|词元|符元|符記|代幣|代币|令牌|憑證|凭证|tokens))/i,
   quotaPercent: /(\d+(?:\.\d+)?)\s*%\s*(?:used\b|已(?:使)?用)/i,
   quotaPercentZh: /已(?:使)?用\s*(\d+(?:\.\d+)?)\s*%/,
   /** Additional tokens (seen 28/10/2026: “0% used (5B tokens left)”, “Never expires”) — spec rev 8 R69. */
-  quotaTokensLeft: /(\d[\d.,]*\s*[KMBT]?\s+tokens?\s+left)/i,
-  quotaExpiry: /(never\s+expires?|expires?\s+on\s+[^\n·•|()]+|永不(?:過|过)期|(?:於|于)\s*[^\n]+?(?:到期|過期|过期))/i,
+  quotaTokensLeft: /((?:\d[\d.,]*\s*[KMBT]?\s+tokens?\s+left)|(?:剩余|剩餘)\s*\d[\d.,]*\s*[万萬亿億兆KMBT]?\s*(?:个|個)?(?:詞元|词元|符元|令牌|tokens?))/i,
+  quotaExpiry: /(never\s+expires?|expires?\s+on\s+[^\n·•|()]+|(?:永不|从不|從不)(?:過|过)期|(?:於|于)\s*[^\n]+?(?:到期|過期|过期))/i,
   /** Lines after the additional part that are buttons/links, not data. */
-  quotaStop: /^(?:upgrade|manage subscription|buy (?:more|additional) tokens?|升級|升级|購買|购买)\b/i,
+  quotaStop: /^(?:(?:upgrade|manage subscription|buy (?:more|additional) tokens?)\b|升級|升级|購買|购买)/i,
 } as const;
 
 export type MuseReplyClass = "quota" | "refused" | "provider_error" | "media_pending" | "unknown";

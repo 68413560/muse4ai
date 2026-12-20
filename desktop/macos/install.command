@@ -1,8 +1,9 @@
 #!/bin/bash
-# Muse4AI for macOS (experimental, not signed by a developer ID): installs the Muse4AI.app that sits beside this file.
+# Muse4AI for macOS (experimental): installs the Muse4AI.app that sits beside this file.
 #   1. asks this user's running Muse4AI to quit (the app asks first when jobs are still running)
-#   2. copies the new app next to the installed one, clears the download quarantine and signs it ad hoc on this Mac
-#      (macOS refuses to start an app whose signature no longer matches)
+#   2. copies the new app next to the installed one and clears the download quarantine. A build signed with an Apple
+#      developer ID keeps that signature; any other build is signed ad hoc on this Mac (macOS refuses to start an
+#      app whose signature no longer matches)
 #   3. only when that worked, puts it in place of the installed copy   4. opens it
 # It installs to /Applications, or to ~/Applications when this account may not write there.
 # Your data (~/Library/Application Support/MuseStudio) is not touched.
@@ -63,7 +64,13 @@ echo "Installing Muse4AI to $apps ..."
 trap 'rm -rf "$new"' EXIT
 ditto "$src" "$new"
 xattr -cr "$new"
-codesign --force --deep --sign - "$new"
+# Apple's signature and notarization ticket must stay as they are: signing again here would throw them away.
+team="$(codesign -dv --verbose=2 "$new" 2>&1 | sed -n 's/^TeamIdentifier=//p' || true)"
+if [ -n "$team" ] && [ "$team" != "not set" ]; then
+  echo "Signed with an Apple developer ID (team $team): keeping that signature."
+else
+  codesign --force --deep --sign - "$new"
+fi
 codesign --verify --deep --strict "$new"
 whole "$new"
 # Only now is the installed copy replaced, so a full disk or a failed signature leaves it as it was.

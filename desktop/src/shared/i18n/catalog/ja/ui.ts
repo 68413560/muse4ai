@@ -720,7 +720,7 @@ export default {
   "Tạo ảnh và video qua Muse trên macOS: nhiều tài khoản, mỗi tài khoản đi qua proxy của nó, hàng chờ bền vững và thư viện trên máy.": "macOS上でMuseを通じて画像や動画を生成：複数のアカウント、それぞれ専用プロキシ経由、永続キュー、ローカルライブラリ。",
   "Cập nhật bản macOS (zip)": "macOS版を更新（zip）",
   "Bản macOS chưa tự cài bản mới: tải gói zip mới rồi chạy lại tệp cài. Dữ liệu, tài khoản và thư viện nằm ngoài app nên được giữ nguyên.": "macOS版はまだ自動で更新をインストールできません。新しいzipをダウンロードして、インストールスクリプトをもう一度実行してください。データ、アカウント、ライブラリはアプリの外にあるため、そのまま残ります。",
-  "Tải tệp Muse4AI-…-mac-arm64.zip mới cùng tệp .sha256, rồi kiểm bằng lệnh shasum -a 256 -c với tệp .sha256 đó.": "新しいMuse4AI-…-mac-arm64.zipと.sha256ファイルをダウンロードし、shasum -a 256 -c とその.sha256ファイルで確認します。",
+  "Tải tệp Muse4AI-…-mac-arm64.zip mới, chạy shasum -a 256 với tệp zip rồi so kết quả với SHA-256 trên trang Tải về. Tệp .sha256 là tuỳ chọn, có trên GitHub Releases.": "新しい Muse4AI-…-mac-arm64.zip をダウンロードし、zip に shasum -a 256 を実行して、ダウンロードページの SHA-256 と比較します。.sha256 ファイルは任意で、GitHub Releases にあります。",
   "Giải nén rồi mở “Install Muse4AI.command”: tệp cài yêu cầu Muse4AI đang chạy thoát, chép bản mới vào chỗ bản cũ rồi mở lại.": "解凍して「Install Muse4AI.command」を開きます。実行中のMuse4AIに終了を求め、新しいアプリを古いものと置き換えてから開きます。",
   "Nếu macOS chặn tệp cài vì chưa ký số: vào Cài đặt hệ thống › Quyền riêng tư & Bảo mật rồi bấm “Vẫn mở”.": "未署名のためmacOSがスクリプトをブロックした場合は、「システム設定 › プライバシーとセキュリティ」を開き、「このまま開く」を押してください。",
   "Cài bản mới": "新しいバージョンをインストール",

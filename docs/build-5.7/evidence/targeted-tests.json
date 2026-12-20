@@ -1,0 +1,31 @@
+{
+  "PR37_before": {
+    "failed": 4,
+    "scope": "new conversation release tests on unchanged base"
+  },
+  "PR37_after": {
+    "passed": 28,
+    "scope": "PR tests + api-staff"
+  },
+  "Chinese_quota_before": {
+    "failed": 5
+  },
+  "Chinese_quota_after": {
+    "passed": 52,
+    "scope": "community + existing quota suites"
+  },
+  "chat_files_before": {
+    "failed": 2,
+    "passed": 1
+  },
+  "chat_files_after": {
+    "passed": 20,
+    "repeated_runs": 3,
+    "scope": "chat and conversation suites"
+  },
+  "additional_checks": {
+    "passed": 51,
+    "scope": "turn edges, macOS helper and translation catalogs"
+  },
+  "live_Muse_Mac_verified_by_us": false
+}

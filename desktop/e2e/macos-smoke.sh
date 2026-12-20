@@ -7,7 +7,9 @@
 #      one whose signature cannot be made, which both must leave the installed app as it was. The data folder has
 #      to survive all of it.
 # CI only: it starts the app on this account's real data folder and sends --quit to a running copy.
-# Usage: bash e2e/macos-smoke.sh release/Muse4AI-<version>-mac-arm64.zip <version>
+# Usage: bash e2e/macos-smoke.sh release/Muse4AI-<version>-mac-arm64.zip <version> [adhoc|developer-id]
+# With developer-id the app must also be accepted by Gatekeeper as notarized, and the install script must keep
+# Apple's signature instead of signing again.
 set -euo pipefail
 if [ -z "${CI:-}" ]; then
   echo "macos-smoke.sh runs on a CI runner only: it uses this account's real Muse4AI data and quits a running copy." >&2
@@ -15,6 +17,7 @@ if [ -z "${CI:-}" ]; then
 fi
 zip=$1
 version=$2
+signing=${3:-adhoc}
 port=9333
 work=$(mktemp -d)
 data="$HOME/Library/Application Support/MuseStudio"
@@ -60,6 +63,18 @@ short=$(/usr/libexec/PlistBuddy -c 'Print :CFBundleShortVersionString' "$app/Con
 [ "$short" = "$version" ] || fail "the app says version $short, want $version"
 build=$(/usr/libexec/PlistBuddy -c 'Print :CFBundleVersion' "$app/Contents/Info.plist")
 echo "$build" | grep -Eq '^[0-9]+(\.[0-9]+){0,2}$' || fail "CFBundleVersion is '$build', want numbers only"
+team() { codesign -dv --verbose=2 "$1" 2>&1 | sed -n 's/^TeamIdentifier=//p'; }
+want_team=$(team "$app")
+if [ "$signing" = "developer-id" ]; then
+  [ -n "$want_team" ] && [ "$want_team" != "not set" ] || fail "the app has no developer team in its signature"
+  codesign -dv --verbose=2 "$app" 2>&1 | grep -q 'flags=.*runtime' || fail "the app is not signed with the hardened runtime"
+  spctl --assess --type execute -vv "$app" 2>&1 | tee "$work/spctl.log"
+  grep -q 'source=Notarized Developer ID' "$work/spctl.log" || fail "Gatekeeper does not see a notarized Developer ID app"
+  xcrun stapler validate "$app" || fail "no notarization ticket is stapled to the app"
+  echo "PASS signed by team $want_team, hardened runtime, notarized, ticket stapled"
+else
+  [ "$want_team" = "not set" ] || fail "an ad hoc build carries a developer team: $want_team"
+fi
 echo "PASS unpacked, signature verifies, bundle id $id, version $short (build $build)"
 
 cli="$app/Contents/Resources/cli/muse4ai"
@@ -85,6 +100,8 @@ only_the_app() { [ "$(ls -A "$apps")" = "Muse4AI.app" ]; }
 install "$top" || fail "the install script failed on a first install"
 codesign --verify --deep --strict "$inst" || fail "the installed app's signature does not verify"
 only_the_app || fail "the install left something else in $apps: $(ls -A "$apps")"
+[ "$(team "$inst")" = "$want_team" ] || fail "the install changed who signed the app: $(team "$inst"), was $want_team"
+if [ "$signing" = "developer-id" ]; then xcrun stapler validate "$inst" || fail "the installed app lost its notarization ticket"; fi
 echo "PASS first install: signed app in place, nothing left behind"
 
 start "$inst" "$work/app2.log"

@@ -2,10 +2,12 @@ Muse4AI for macOS - EXPERIMENTAL
 ================================
 AI agent bridge - works with Muse. Open source (MIT). Research, non-commercial. Not affiliated with Meta.
 
-This build runs the same app as Windows and Linux. It is NOT signed with an Apple developer ID and NOT notarized,
-so macOS warns before it opens it the first time. An earlier build was used on one Apple-silicon Mac (arm64):
-signing in to Muse, creating an employee and giving it image tasks, the agent API over MCP. Tell us what does not
-work for you.
+This is a preview of the same app as Windows and Linux for Apple-silicon Macs (arm64).
+Each release is built, installed, started and quit on a macOS runner. We have not verified signing in to the real
+Muse on a Mac. The preview limitations below still apply, even when the app is signed and notarized.
+[adhoc] This build is NOT signed with an Apple developer ID and NOT notarized; macOS warns before the first start.
+[signed] This app is signed with an Apple Developer ID and notarized. The installer script is still unsigned.
+[signed] You can also drag Muse4AI.app into Applications without running the script.
 
 INSTALL
   1. Unzip. In the folder, double-click "Install Muse4AI.command". macOS refuses it the first time because the
@@ -14,27 +16,40 @@ INSTALL
                            "Install Muse4AI.command", then confirm.
        macOS 13 and 14:    right-click the file > Open > Open.
   2. It asks a running Muse4AI to quit, copies the new app beside the installed one, removes the download
-     quarantine, signs it ad hoc on this Mac and only then puts it in place and opens it. If anything fails on the
+     quarantine, keeps a Developer ID signature (or signs ad hoc otherwise), then puts it in place and opens it.
+     If anything fails on the
      way, the copy you had stays. Your data is kept.
      It installs to /Applications, or to ~/Applications when your account may not change /Applications.
-  By hand, in Terminal (from the unzipped folder):
-    ditto Muse4AI.app /Applications/Muse4AI.app
-    xattr -cr /Applications/Muse4AI.app
-    codesign --force --deep --sign - /Applications/Muse4AI.app
-  Check the download first if you like:  shasum -a 256 -c Muse4AI-*-mac-arm64.zip.sha256
+  By hand: first quit Muse4AI from its menu bar icon, then move the old Muse4AI.app to the Trash. Do not merge the
+  new app into the old bundle. Your data is outside the app and stays. In Terminal (from the unzipped folder):
+    apps="/Applications"
+    [ -w "$apps" ] || apps="$HOME/Applications"
+    mkdir -p "$apps"
+    [ ! -e "$apps/Muse4AI.app" ] || { echo "Move the old app to Trash first"; exit 1; }
+    ditto Muse4AI.app "$apps/Muse4AI.app"
+    xattr -cr "$apps/Muse4AI.app"
+[adhoc]     codesign --force --deep --sign - "$apps/Muse4AI.app"
+[signed]   Do not re-sign the app: that would replace the Developer ID signature.
+  Check the download first: shasum -a 256 Muse4AI-*-mac-arm64.zip
+  Compare the result with the macOS zip's SHA-256 at https://muse4ai.andrewbabo.com/download .
+  The optional .sha256 file is at https://github.com/andrew-babo/muse4ai/releases ; with it use shasum -a 256 -c.
 
 THE KEYCHAIN
   Proxy passwords, the tunnel token and signing keys are encrypted with the macOS keychain ("Muse4AI Safe Storage").
   After installing a new build macOS may ask once for your login password to let Muse4AI read that item:
-  choose "Always Allow". An ad hoc signature changes with every build, so the question comes back after each update.
+  choose "Always Allow".
+[adhoc]   An ad hoc signature changes with every build, so the question can return after each update.
+[signed]   This installer preserves the Developer ID signature and its notarization ticket.
 
 WHERE THINGS ARE
   Data            ~/Library/Application Support/MuseStudio
   Agent API       http://127.0.0.1:47821 (MCP at /mcp), off until you turn it on in Settings > API & agent
-  Command line    /Applications/Muse4AI.app/Contents/Resources/cli/muse4ai --help
+  Command line    <installed app>/Contents/Resources/cli/muse4ai --help (also works in ~/Applications)
                   To type just "muse4ai", link it into a folder on your PATH (asks for your password):
+                    app="/Applications/Muse4AI.app"
+                    [ -d "$app" ] || app="$HOME/Applications/Muse4AI.app"
                     sudo mkdir -p /usr/local/bin
-                    sudo ln -sf /Applications/Muse4AI.app/Contents/Resources/cli/muse4ai /usr/local/bin/muse4ai
+                    sudo ln -sf "$app/Contents/Resources/cli/muse4ai" /usr/local/bin/muse4ai
 
 NOT ON macOS YET
   - Remote access (tunnel) and "Domain pointing to this machine" with the built-in HTTPS (Caddy): their helper

@@ -62,14 +62,14 @@ export function resetLabelToTime(label: string | null | undefined, now: number):
 /** “5B tokens left” → 5e9, “1.2M” → 1.2e6, “800K” → 8e5, “12,345 tokens left” → 12345, “0 tokens left” → 0. Approximate by design. */
 export function parseTokenAmount(label: string | null | undefined): number | null {
   if (typeof label !== "string") return null;
-  const m = /(\d+(?:[.,]\d+)*)\s*([kmbt])?\b/i.exec(label.normalize("NFKC"));
+  const m = /(\d+(?:[.,]\d+)*)\s*([kmbt]\b|[万萬亿億兆])?/i.exec(label.normalize("NFKC"));
   if (!m) return null;
   const raw = m[1];
   const unit = (m[2] ?? "").toLowerCase();
   // “1,234,567” (thousands) vs “1.2” / “1,2” (decimal): commas followed by exactly three digits are separators.
   const num = /^\d{1,3}(?:,\d{3})+$/.test(raw) ? Number(raw.replace(/,/g, "")) : Number(raw.replace(",", "."));
   if (!Number.isFinite(num) || num < 0) return null;
-  const mult = unit === "k" ? 1e3 : unit === "m" ? 1e6 : unit === "b" ? 1e9 : unit === "t" ? 1e12 : 1;
+  const mult = unit === "k" ? 1e3 : unit === "m" ? 1e6 : unit === "b" ? 1e9 : unit === "t" || unit === "兆" ? 1e12 : unit === "万" || unit === "萬" ? 1e4 : unit === "亿" || unit === "億" ? 1e8 : 1;
   return Math.round(num * mult);
 }
 

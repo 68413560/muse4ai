@@ -51,11 +51,17 @@ export const DOCS_MAC: DocArticle[] = [
       {
         title: { en: "Run the install script", vi: "Chạy tệp cài", zh: "运行安装脚本" },
         body: {
-          en: `Double-click \`${MAC.installer}\`. macOS refuses it the first time because the script is not signed:\n- **macOS 15 and later** — open **System Settings › Privacy & Security**, scroll to **Security**, press **Open Anyway** beside the file name, then confirm.\n- **macOS 13 and 14** — right-click the file, choose **Open**, then **Open** again.\n\nThe script asks a running ${FACTS.productName} to quit, copies the new app next to the installed one, removes the download quarantine, signs the app on your Mac and only then puts it in place and opens it. If any step fails, the copy you already had stays. It installs to \`/Applications\`, or to \`~/Applications\` when your account may not change \`/Applications\`.\n\nIf you would rather not run the script, the three commands below do the same by hand from the unzipped folder.`,
-          vi: `Bấm đúp vào \`${MAC.installer}\`. Lần đầu macOS sẽ chặn vì tệp cài chưa được ký số:\n- **macOS 15 trở lên** — mở **Cài đặt hệ thống › Quyền riêng tư & Bảo mật**, kéo xuống mục **Bảo mật**, bấm **Vẫn mở** bên cạnh tên tệp rồi xác nhận.\n- **macOS 13 và 14** — bấm chuột phải vào tệp, chọn **Mở**, rồi **Mở** lần nữa.\n\nTệp cài yêu cầu ${FACTS.productName} đang chạy thoát ra, chép app mới vào bên cạnh bản đang cài, gỡ dấu cách ly của tệp tải về, ký app ngay trên máy Mac của bạn, rồi mới đặt vào chỗ và mở app. Nếu một bước nào hỏng, bản bạn đang có vẫn còn nguyên. App được cài vào \`/Applications\`, hoặc vào \`~/Applications\` khi tài khoản của bạn không được sửa \`/Applications\`.\n\nNếu bạn không muốn chạy tệp cài, ba lệnh bên dưới làm đúng việc đó bằng tay, từ thư mục đã giải nén.`,
-          zh: `双击 \`${MAC.installer}\`。由于脚本未签名，macOS 第一次会拒绝打开：\n- **macOS 15 及更高版本** — 打开 **系统设置 › 隐私与安全性**，滚动到 **安全性**，点按文件名旁的 **仍要打开**，然后确认。\n- **macOS 13 和 14** — 右键点按该文件，选择 **打开**，然后再次选择 **打开**。\n\n脚本会请正在运行的 ${FACTS.productName} 退出，把新应用拷贝到已安装版本旁边，移除下载隔离标记，在你的 Mac 上为应用签名，然后才将它放到位并打开。如果任何一步失败，你原有的版本会保留。它安装到 \`/Applications\`；如果你的账户不能修改 \`/Applications\`，则安装到 \`~/Applications\`。\n\n如果你不想运行脚本，下面三条命令可以在解压后的文件夹中手动完成同样的事情。`,
+          en: `Double-click \`${MAC.installer}\`. macOS refuses it the first time because the script is not signed:\n- **macOS 15 and later** — open **System Settings › Privacy & Security**, scroll to **Security**, press **Open Anyway** beside the file name, then confirm.\n- **macOS 13 and 14** — right-click the file, choose **Open**, then **Open** again.\n\nThe script asks a running ${FACTS.productName} to quit, copies the new app next to the installed one, removes the download quarantine, signs the app on your Mac and only then puts it in place and opens it. If any step fails, the copy you already had stays. It installs to \`/Applications\`, or to \`~/Applications\` when your account may not change \`/Applications\`.\n\nIf you would rather install by hand, first quit Muse4AI from its menu bar icon and move the old Muse4AI.app to the Trash. Do not merge a new bundle into an existing one. Your data is outside the app and stays. Run the commands below from the unzipped folder.`,
+          vi: `Bấm đúp vào \`${MAC.installer}\`. Lần đầu macOS sẽ chặn vì tệp cài chưa được ký số:\n- **macOS 15 trở lên** — mở **Cài đặt hệ thống › Quyền riêng tư & Bảo mật**, kéo xuống mục **Bảo mật**, bấm **Vẫn mở** bên cạnh tên tệp rồi xác nhận.\n- **macOS 13 và 14** — bấm chuột phải vào tệp, chọn **Mở**, rồi **Mở** lần nữa.\n\nTệp cài yêu cầu ${FACTS.productName} đang chạy thoát ra, chép app mới vào bên cạnh bản đang cài, gỡ dấu cách ly của tệp tải về, ký app ngay trên máy Mac của bạn, rồi mới đặt vào chỗ và mở app. Nếu một bước nào hỏng, bản bạn đang có vẫn còn nguyên. App được cài vào \`/Applications\`, hoặc vào \`~/Applications\` khi tài khoản của bạn không được sửa \`/Applications\`.\n\nNếu muốn cài bằng tay, trước hết thoát Muse4AI từ biểu tượng thanh menu rồi chuyển Muse4AI.app cũ vào Thùng rác. Không chép gộp gói mới vào app cũ. Dữ liệu nằm ngoài app và được giữ lại. Chạy các lệnh bên dưới từ thư mục đã giải nén.`,
+          zh: `双击 \`${MAC.installer}\`。由于脚本未签名，macOS 第一次会拒绝打开：\n- **macOS 15 及更高版本** — 打开 **系统设置 › 隐私与安全性**，滚动到 **安全性**，点按文件名旁的 **仍要打开**，然后确认。\n- **macOS 13 和 14** — 右键点按该文件，选择 **打开**，然后再次选择 **打开**。\n\n脚本会请正在运行的 ${FACTS.productName} 退出，把新应用拷贝到已安装版本旁边，移除下载隔离标记，在你的 Mac 上为应用签名，然后才将它放到位并打开。如果任何一步失败，你原有的版本会保留。它安装到 \`/Applications\`；如果你的账户不能修改 \`/Applications\`，则安装到 \`~/Applications\`。\n\n如果要手动安装，请先从菜单栏图标退出 Muse4AI，再把旧的 Muse4AI.app 移到废纸篓。不要将新应用包合并到旧包中。数据位于应用外，不会丢失。然后从解压后的文件夹运行下面的命令。`,
         },
-        code: { lang: "bash", text: "ditto Muse4AI.app /Applications/Muse4AI.app\nxattr -cr /Applications/Muse4AI.app\ncodesign --force --deep --sign - /Applications/Muse4AI.app" },
+        code: { lang: "bash", text: `apps="/Applications"
+[ -w "$apps" ] || apps="$HOME/Applications"
+mkdir -p "$apps"
+[ ! -e "$apps/Muse4AI.app" ] || { echo "Move the old app to Trash first"; exit 1; }
+ditto Muse4AI.app "$apps/Muse4AI.app"
+xattr -cr "$apps/Muse4AI.app"
+codesign --force --deep --sign - "$apps/Muse4AI.app"` },
       },
       {
         title: { en: "Allow the keychain question", vi: "Cho phép khi macOS hỏi về chuỗi khoá", zh: "允许钥匙串询问" },
@@ -77,11 +83,15 @@ export const DOCS_MAC: DocArticle[] = [
       {
         title: { en: "Use the command line", vi: "Dùng dòng lệnh", zh: "使用命令行" },
         body: {
-          en: `The \`muse4ai\` command is inside the app, at \`${MAC.cli}\`. To type just \`muse4ai\`, link it into a folder on your PATH; macOS asks for your password. Turn on **Settings › API & agent** first, then check it with \`muse4ai status\`.`,
-          vi: `Lệnh \`muse4ai\` nằm bên trong app, tại \`${MAC.cli}\`. Để chỉ cần gõ \`muse4ai\`, hãy liên kết nó vào một thư mục có trong PATH; macOS sẽ hỏi mật khẩu của bạn. Bật **Cài đặt › API & agent** trước, rồi thử bằng \`muse4ai status\`.`,
-          zh: `\`muse4ai\` 命令位于应用内部：\`${MAC.cli}\`。要只输入 \`muse4ai\`，请把它链接到 PATH 中的某个文件夹；macOS 会要求输入你的密码。先打开 **设置 › API 与 Agent**，然后用 \`muse4ai status\` 检查。`,
+          en: `The \`muse4ai\` command is inside the app, at \`${MAC.cli}\`. To type just \`muse4ai\`, link it into a folder on your PATH; macOS asks for your password. Turn on **Settings › API & agent** first, then check it with \`muse4ai status\`. If installed in \`~/Applications\`, use that app instead; the commands below find either location.`,
+          vi: `Lệnh \`muse4ai\` nằm bên trong app, tại \`${MAC.cli}\`. Để chỉ cần gõ \`muse4ai\`, hãy liên kết nó vào một thư mục có trong PATH; macOS sẽ hỏi mật khẩu của bạn. Bật **Cài đặt › API & agent** trước, rồi thử bằng \`muse4ai status\`. Nếu cài vào \`~/Applications\`, dùng app ở đó; các lệnh bên dưới tìm cả hai chỗ.`,
+          zh: `\`muse4ai\` 命令位于应用内部：\`${MAC.cli}\`。要只输入 \`muse4ai\`，请把它链接到 PATH 中的某个文件夹；macOS 会要求输入你的密码。先打开 **设置 › API 与 Agent**，然后用 \`muse4ai status\` 检查。如果安装到了 \`~/Applications\`，请使用那里的应用；下面的命令会查找这两个位置。`,
         },
-        code: { lang: "bash", text: `sudo mkdir -p /usr/local/bin\nsudo ln -sf ${MAC.cli} /usr/local/bin/muse4ai\nmuse4ai status` },
+        code: { lang: "bash", text: `app="/Applications/Muse4AI.app"
+[ -d "$app" ] || app="$HOME/Applications/Muse4AI.app"
+sudo mkdir -p /usr/local/bin
+sudo ln -sf "$app/Contents/Resources/cli/muse4ai" /usr/local/bin/muse4ai
+muse4ai status` },
       },
       {
         title: { en: "Update, remove and find your data", vi: "Cập nhật, gỡ và tìm dữ liệu", zh: "更新、卸载并找到你的数据" },
@@ -141,6 +151,6 @@ export const DOCS_MAC: DocArticle[] = [
     ],
     related: ["install", "first-open", "cli", "privacy-and-data"],
     appRoute: "/settings/about",
-    updated: "2026-12-19",
+    updated: "2026-12-20",
   },
 ];

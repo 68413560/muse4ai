@@ -1,0 +1,25 @@
+{
+  "checks": [
+    {
+      "locale": "en",
+      "guard_and_cli": true,
+      "mobile_no_page_overflow": true
+    },
+    {
+      "locale": "vi",
+      "guard_and_cli": true,
+      "mobile_no_page_overflow": true
+    },
+    {
+      "locale": "zh",
+      "guard_and_cli": true,
+      "mobile_no_page_overflow": true
+    },
+    {
+      "locale": "ja",
+      "guard_and_cli": true,
+      "mobile_no_page_overflow": true
+    }
+  ],
+  "pageerrors": []
+}

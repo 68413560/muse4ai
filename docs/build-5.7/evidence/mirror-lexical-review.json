@@ -1,0 +1,8 @@
+{
+  "possible_secret_rule": "USER_VPS literal match",
+  "reviewed_contexts_masked": [
+    "Team or enterprise [MATCH]s may need to allow MCP access",
+    "If other computers cannot connect, an [MATCH] can open Windows Firewall"
+  ],
+  "decision": "Two existing generic English role words, not credential disclosure. Allow only these exact file/rule pairs; keep all other secret checks."
+}

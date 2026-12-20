@@ -72,7 +72,10 @@ describe("conversation turn is released when its job ends", () => {
     expect(t3.status).toBe(202);
     expect(() => h.coord.retryJob(id2)).toThrow(expect.objectContaining({ code: "conversation_busy" }));
     expect(h.repo.getJob(id2)!.state).toBe("cancelled");
-    await rig!.req("POST", `/v1/jobs/${t3.json.jobs[0].id}/cancel`, { token: rig!.gen });
+    const cancelled3 = await rig!.req("POST", `/v1/jobs/${t3.json.jobs[0].id}/cancel`, { token: rig!.gen });
+    expect(cancelled3.status, JSON.stringify(cancelled3.json)).toBe(200);
+    expect(h.repo.getJob(t3.json.jobs[0].id)!.state).toBe("cancelled");
+    expect(h.coord.snapshot().busyConversations).toEqual({});
     expect(h.coord.retryJob(id2).state).toBe("queued");
     expect(h.coord.snapshot().busyConversations).toEqual({ [conv]: id2 });
     expect((await send(conv, "Lượt 4")).status).toBe(409);

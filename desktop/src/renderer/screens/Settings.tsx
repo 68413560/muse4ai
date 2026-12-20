@@ -285,7 +285,7 @@ function MacManualUpdate() {
       <div className="mt-3 flex flex-col gap-3">
         <p className="text-sm leading-relaxed text-ink-2">{t("Bản macOS chưa tự cài bản mới: tải gói zip mới rồi chạy lại tệp cài. Dữ liệu, tài khoản và thư viện nằm ngoài app nên được giữ nguyên.")}</p>
         <ol className="list-decimal space-y-1.5 pl-5 text-sm text-ink-2">
-          <li>{t("Tải tệp Muse4AI-…-mac-arm64.zip mới cùng tệp .sha256, rồi kiểm bằng lệnh shasum -a 256 -c với tệp .sha256 đó.")}</li>
+          <li>{t("Tải tệp Muse4AI-…-mac-arm64.zip mới, chạy shasum -a 256 với tệp zip rồi so kết quả với SHA-256 trên trang Tải về. Tệp .sha256 là tuỳ chọn, có trên GitHub Releases.")}</li>
           <li>{t("Giải nén rồi mở “Install Muse4AI.command”: tệp cài yêu cầu Muse4AI đang chạy thoát, chép bản mới vào chỗ bản cũ rồi mở lại.")}</li>
           <li>{t("Nếu macOS chặn tệp cài vì chưa ký số: vào Cài đặt hệ thống › Quyền riêng tư & Bảo mật rồi bấm “Vẫn mở”.")}</li>
         </ol>

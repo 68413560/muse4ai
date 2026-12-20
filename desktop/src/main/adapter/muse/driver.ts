@@ -947,7 +947,7 @@ export function parseQuota(text: string, now: number): Quota {
   const extraAt = parts.findIndex((l) => TEXT.quotaExtra.test(l));
   const weekly = extraAt >= 0 ? parts.slice(0, extraAt) : parts;
   const weeklyText = weekly.join("\n");
-  const resetsOn = (TEXT.quotaReset.exec(weeklyText) ?? TEXT.quotaResetZh.exec(weeklyText))?.[1]?.trim();
+  const resetsOn = (TEXT.quotaReset.exec(weeklyText) ?? TEXT.quotaResetZh.exec(weeklyText) ?? TEXT.quotaResetZhDate.exec(weeklyText))?.[1]?.trim();
   const percentIn = (ls: string[]): number | undefined => {
     for (const l of ls) {
       const m = TEXT.quotaPercent.exec(l) ?? TEXT.quotaPercentZh.exec(l);
@@ -962,7 +962,16 @@ export function parseQuota(text: string, now: number): Quota {
   if (resetsOn) q.resetAt = resetLabelToTime(resetsOn, now);
   if (usedPercent === undefined) return q; // not a successful read: the caller keeps the previous snapshot
   if (extraAt < 0) {
-    q.additional = null;
+    // A new additional-section label must not become false certainty that no tokens remain. Only a panel
+    // made entirely of known weekly lines (and its buttons) proves the additional section is absent.
+    const stop = parts.findIndex((l) => TEXT.quotaStop.test(l));
+    let percentages = 0;
+    const unknown = parts.slice(0, stop >= 0 ? stop : parts.length).some((l) => {
+      if (TEXT.quotaPlan.test(l) || TEXT.quotaReset.test(l) || TEXT.quotaResetZh.test(l) || TEXT.quotaResetZhDate.test(l)) return false;
+      if (TEXT.quotaPercent.test(l) || TEXT.quotaPercentZh.test(l)) return ++percentages > 1;
+      return true;
+    });
+    if (!unknown) q.additional = null;
     return q;
   }
   const rest = parts.slice(extraAt + 1);

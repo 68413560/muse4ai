@@ -538,7 +538,13 @@ export class HttpJobRunner {
     }
     // Chat: the text + every file Muse attached to this turn (R83).
     const cut = truncateUtf8(text);
-    const { kept, truncated } = limitOutputs(files.map((f) => ({ ...f, byteLen: f.byteLen })));
+    // Muse may reattach workspace files from older turns. A repeated path is not a new output unless its
+    // bytes differ from the outputs this app saved earlier in the same owner-scoped conversation.
+    const priorShas = new Set(job.conversationId ? this.o.repo.jobsForConversation(job.conversationId)
+      .filter((j) => j.seq < job.seq).flatMap((j) => this.o.repo.assetsForJob(j.id).map((a) => a.sha256)) : []);
+    const candidates = files.filter((f) => !earlier.has(f.path) || priorShas.size > 0)
+      .sort((a, b) => Number(earlier.has(a.path)) - Number(earlier.has(b.path)));
+    const { kept, truncated } = limitOutputs(candidates.map((f) => ({ ...f, byteLen: f.byteLen })));
     const shas: string[] = [];
     let n = 0;
     if (cut.truncated) {
@@ -553,6 +559,7 @@ export class HttpJobRunner {
       n++;
       const bytes = await this.fetchWithRetry(job, accountId, f, CHAT_OUTPUT_FILE_MAX_BYTES, signal, fail);
       if (!bytes) return; // job already needs_review
+      if (earlier.has(f.path) && priorShas.has(createHash("sha256").update(bytes).digest("hex"))) continue;
       try {
         const stored = await this.o.media().storeChatOutput({ jobId, n, bytes, declaredName: f.name ?? leafName(f.path), declaredMime: f.mime, declaredBytes: f.byteLen, at: this.o.now(), existingShas: shas });
         if ("duplicateOf" in stored) continue;
